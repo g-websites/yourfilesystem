@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_new_cat"
+        android:title="新建分类"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_uncategorized"
+        android:title="看看还没归类的文件"
+        app:showAsAction="never" />
+</menu>

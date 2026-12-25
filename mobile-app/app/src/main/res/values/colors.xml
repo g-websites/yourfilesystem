@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#4F6BF6</color>
+    <color name="brand_dark">#3C51C8</color>
+    <color name="brand_light">#EEF1FE</color>
+    <color name="bg">#F4F5F7</color>
+    <color name="card">#FFFFFF</color>
+    <color name="text">#1F2330</color>
+    <color name="text_sub">#79808F</color>
+    <color name="line">#E6E9F0</color>
+    <color name="danger">#E5484D</color>
+    <color name="ok">#15A46D</color>
+    <color name="ic_launcher_background">#5A4BE8</color>
+</resources>

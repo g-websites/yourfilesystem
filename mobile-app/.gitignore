@@ -1,0 +1,17 @@
+# Gradle / AGP 产物
+build/
+.gradle/
+local.properties
+.testdata/
+
+# 正式版签名（密钥和密码自己备份好，不要进版本库）
+keystore/
+keystore.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# 调试时的模拟器日志（跑着模拟器时文件被占用，删不掉）
+emulator.log*

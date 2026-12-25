@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f7">
+<title>只为你管理 · 手机上传</title>
+<style>
+  :root{
+    --bg:#f2f4f7; --card:#ffffff; --text:#171b24; --muted:#7c8494;
+    --accent:#4f6bf6; --accent-2:#6f5cf6; --line:#e9ebf1; --ok:#1aa06d; --err:#e2554a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  body{padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto;overflow-x:hidden;}
+  .hd{display:flex;align-items:center;gap:12px;margin:6px 2px 20px}
+  .logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#6f8bff,#5b4df0);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;
+    box-shadow:0 8px 18px rgba(79,107,246,.32)}
+  .hd h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+  .hd p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+  .hero{background:linear-gradient(135deg,#eef1ff,#f6f2ff);border:1px solid #e4e7ff;border-radius:20px;
+    padding:18px 18px 16px;margin-bottom:16px}
+  .hero h2{margin:0 0 6px;font-size:20px;letter-spacing:.3px}
+  .hero p{margin:0;font-size:12.5px;color:#5f6b8c;line-height:1.6}
+  .hero .tag{display:inline-block;margin-top:10px;background:#fff;border:1px solid #e2e6ff;color:#4756c9;
+    font-size:12px;padding:5px 10px;border-radius:999px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px;
+    box-shadow:0 6px 20px rgba(20,26,45,.04)}
+  .primary{width:100%;border:0;border-radius:15px;padding:16px;font-size:16px;font-weight:600;color:#fff;
+    background:linear-gradient(135deg,#5b7bff,#5b4df0);box-shadow:0 10px 22px rgba(79,107,246,.28);
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .primary:active{transform:scale(.985)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .row > *{min-width:0}
+  .ghost{border:1px solid var(--line);background:#fafbfe;color:#3b4354;border-radius:14px;padding:13px 8px;
+    font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}
+  .ghost:active{background:#f0f2f8}
+  .hint{margin:12px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.6;text-align:center}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px}
+  .sec-title h3{margin:0;font-size:13.5px;font-weight:600;color:#3b4354}
+  .sec-title span{font-size:12px;color:var(--muted)}
+  .item{display:flex;gap:12px;padding:11px;border-radius:16px;border:1px solid var(--line);margin-bottom:10px;
+    background:#fff;align-items:center}
+  .thumb{width:52px;height:52px;border-radius:12px;background:#f1f3f7;flex:none;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;font-size:22px;color:#9aa3b4;position:relative}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .info{flex:1;min-width:0}
+  .name{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px}
+  .bar{height:4px;border-radius:4px;background:#eceef4;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#6f8bff,#5b4df0);
+    transition:width .18s ease}
+  .state{font-size:11.5px;color:var(--muted);flex:none;text-align:right;padding-left:6px}
+  .item.done .state{color:var(--ok)}
+  .item.fail .state{color:var(--err)}
+  .item.dup{opacity:.72}
+  .item.dup .state{color:#8a94a6}
+  .item.dup .thumb:after{content:"重";position:absolute;inset:0;background:rgba(138,148,166,.8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700}
+  .item.done .thumb:after{content:"✓";position:absolute;inset:0;background:rgba(26,160,109,.82);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .empty{text-align:center;color:var(--muted);font-size:12.5px;padding:22px 0}
+  .foot{text-align:center;font-size:11px;color:#a3aab8;margin-top:6px;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:rgba(23,27,36,.92);color:#fff;font-size:12.5px;padding:9px 15px;border-radius:999px;opacity:0;
+    transition:opacity .2s;pointer-events:none;z-index:9;max-width:80vw;text-align:center}
+  .toast.show{opacity:1}
+  .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;
+    box-shadow:0 0 0 3px rgba(26,160,109,.15)}
+</style>
+</head>
+<body>
+  <div class="hd">
+    <div class="logo">✦</div>
+    <div>
+      <h1>只为你管理</h1>
+      <p>手机 → 电脑 · 扫码即传</p>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h2>把文件交给我</h2>
+    <p>照片、视频和重要文件都会原样保存到电脑上这个文件夹，电脑端可随时查看和分类。</p>
+    <div class="tag"><span class="pulse"></span>本次保存到「{{TARGET}}」</div>
+  </div>
+
+  <div class="card">
+    <button class="primary" id="btnAlbum">
+      <span>＋</span> 选择照片 / 视频
+    </button>
+    <div class="row">
+      <button class="ghost" id="btnCamera">📷 拍照上传</button>
+      <button class="ghost" id="btnFile">📄 选择文件</button>
+    </div>
+    <p class="hint">支持一次多选；上传时请保持此页面在前台，电脑端程序不要关闭</p>
+  </div>
+
+  <div class="card" id="queueCard" style="display:none">
+    <div class="sec-title">
+      <h3>上传队列</h3>
+      <span id="queueCount">0 项</span>
+    </div>
+    <div id="queue"></div>
+  </div>
+
+  <p class="foot">只为你管理 v{{VERSION}}<br>同一 Wi-Fi 下访问，传输内容不经过任何服务器</p>
+
+  <input type="file" id="albumInput" accept="image/*,video/*" multiple hidden>
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+  <input type="file" id="fileInput" multiple hidden>
+  <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var queue = [];
+  var running = false;
+  var doneAll = 0;
+  var skipAll = 0;
+
+  var el = function (id) { return document.getElementById(id); };
+  var queueEl = el('queue');
+  var queueCard = el('queueCard');
+
+  function fmtSize(n) {
+    if (!n && n !== 0) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function toast(msg) {
+    var t = el('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  function iconFor(file) {
+    var t = (file.type || '').toLowerCase();
+    if (t.indexOf('image') === 0) return '🖼️';
+    if (t.indexOf('video') === 0) return '🎬';
+    if (t.indexOf('audio') === 0) return '🎵';
+    var name = (file.name || '').toLowerCase();
+    if (/\.(pdf)$/.test(name)) return '📕';
+    if (/\.(docx?|txt|md)$/.test(name)) return '📄';
+    if (/\.(xlsx?|csv)$/.test(name)) return '📊';
+    if (/\.(pptx?)$/.test(name)) return '📈';
+    if (/\.(zip|rar|7z)$/.test(name)) return '🗂️';
+    return '📎';
+  }
+
+  function renderItem(item) {
+    var wrap = document.createElement('div');
+    wrap.className = 'item';
+    var preview = '<span>' + iconFor(item.file) + '</span>';
+    if ((item.file.type || '').indexOf('image') === 0) {
+      try { preview = '<img src="' + item.objectUrl + '" alt="">'; } catch (e) {}
+    }
+    wrap.innerHTML =
+      '<div class="thumb">' + preview + '</div>' +
+      '<div class="info">' +
+        '<div class="name">' + esc(item.file.name || '未命名文件') + '</div>' +
+        '<div class="sub"><span>' + fmtSize(item.file.size) + '</span></div>' +
+        '<div class="bar"><i></i></div>' +
+      '</div>' +
+      '<div class="state">等待中</div>';
+    item.el = wrap;
+    item.bar = wrap.querySelector('.bar i');
+    item.state = wrap.querySelector('.state');
+    queueEl.appendChild(wrap);
+  }
+
+  function updateCount() {
+    el('queueCount').textContent = queue.length + ' 项';
+    queueCard.style.display = queue.length ? 'block' : 'none';
+  }
+
+  function addFiles(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    list.forEach(function (f) {
+      var item = {
+        file: f,
+        objectUrl: (f.type || '').indexOf('image') === 0 ? URL.createObjectURL(f) : '',
+        status: 'pending'
+      };
+      queue.push(item);
+      renderItem(item);
+    });
+    updateCount();
+    pump();
+  }
+
+  function pump() {
+    if (running) return;
+    var next = queue.find(function (i) { return i.status === 'pending'; });
+    if (!next) return;
+    running = true;
+    next.status = 'uploading';
+    next.state.textContent = '0%';
+    var fd = new FormData();
+    fd.append('files', next.file, next.file.name || ('upload-' + Date.now()));
+
+    var xhr = new XMLHttpRequest();
+    // 注意：这里必须用「当前页面路径 + /upload」的绝对形式。
+    // 二维码里的地址是 /u/<token>（没有结尾斜杠），写成相对路径 'upload' 会被浏览器
+    // 解析成 /u/upload —— token 被吃掉，服务端认不出是哪个文件夹，直接 404，
+    // 手机端就只看到一句「上传失败」。
+    var upBase = location.pathname.replace(/\/+$/, '');
+    xhr.open('POST', upBase + '/upload', true);
+    xhr.upload.onprogress = function (e) {
+      if (e.lengthComputable) {
+        var p = Math.round(e.loaded / e.total * 100);
+        next.bar.style.width = p + '%';
+        next.state.textContent = p + '%';
+      }
+    };
+    xhr.onload = function () {
+      var res = {};
+      try { res = JSON.parse(xhr.responseText) || {}; } catch (e) {}
+      if (xhr.status === 200 && res.ok === true) {
+        if (!res.count && res.skippedCount > 0) {
+          // 内容完全一样：电脑上那个文件夹里已经有了，跳过不存第二份
+          var s = (res.skipped && res.skipped[0]) || {};
+          next.status = 'dup';
+          next.el.classList.add('dup');
+          next.state.textContent = '已存在';
+          next.bar.style.width = '100%';
+          skipAll++;
+          toast('「' + (s.sameAs || next.file.name) + '」已经在这个文件夹里了，已跳过');
+        } else {
+          next.status = 'done';
+          next.el.classList.add('done');
+          next.state.textContent = '已保存';
+          next.bar.style.width = '100%';
+          doneAll++;
+        }
+      } else {
+        next.status = 'fail';
+        next.el.classList.add('fail');
+        next.state.textContent = '失败';
+        var msg = '上传失败';
+        try { msg = JSON.parse(xhr.responseText).error || msg; } catch (e) {}
+        toast(msg);
+      }
+      running = false;
+      pump();
+      checkAllDone();
+    };
+    xhr.onerror = function () {
+      next.status = 'fail';
+      next.el.classList.add('fail');
+      next.state.textContent = '网络中断';
+      running = false;
+      toast('网络中断，请确认手机与电脑在同一 Wi-Fi');
+      pump();
+      checkAllDone();
+    };
+    xhr.send(fd);
+  }
+
+  function checkAllDone() {
+    if (!queue.length) return;
+    var finished = queue.every(function (i) { return i.status === 'done' || i.status === 'fail' || i.status === 'dup'; });
+    if (finished) {
+      var fail = queue.filter(function (i) { return i.status === 'fail'; }).length;
+      var skip = queue.filter(function (i) { return i.status === 'dup'; }).length;
+      if (!fail) {
+        var msg = '已全部处理完成，共 ' + queue.length + ' 个文件';
+        if (skip) msg += '（其中 ' + skip + ' 个已经在文件夹里，已跳过）';
+        toast(msg);
+      }
+    }
+  }
+
+  el('btnAlbum').onclick = function () { el('albumInput').click(); };
+  el('btnCamera').onclick = function () { el('cameraInput').click(); };
+  el('btnFile').onclick = function () { el('fileInput').click(); };
+  ['albumInput', 'cameraInput', 'fileInput'].forEach(function (id) {
+    el(id).onchange = function (e) {
+      addFiles(e.target.files);
+      e.target.value = '';
+    };
+  });
+})();
+</script>
+</body>
+</html>
