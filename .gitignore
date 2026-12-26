@@ -1,4 +1,12 @@
-dist/
+pc-app/dist/
+pc-app/build/
+
+mobile-app/build/
+mobile-app/dist/
+mobile-app/.gradle/
+mobile-app/keystore/
+mobile-app/keystore.properties
+
 *.exe
 *.syso
 *.log

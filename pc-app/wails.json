@@ -1,0 +1,27 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "只为你管理",
+  "outputfilename": "只为你管理",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "author": {
+    "name": "OnlyForYou",
+    "email": ""
+  },
+  "info": {
+    "companyName": "只为你管理",
+    "productName": "只为你管理",
+    "productVersion": "1.9.0",
+    "copyright": "Copyright © 2026",
+    "comments": "文件分类管理 · 手机扫码上传 · 本地目录建档"
+  }
+}
+
+
+
+
+
+
+

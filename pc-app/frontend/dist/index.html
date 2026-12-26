@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>只为你管理</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/wails/ipc.js"></script>
+<script src="/wails/runtime.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo"><img src="/assets/appicon-64.png" alt="只为你管理"></div>
+      <div class="brand-text">
+        <div class="brand-name">只为你管理</div>
+        <div class="brand-sub">文件分类管理 · <span id="brandVer">v—</span></div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="sideFoot">
+      <button class="side-btn" id="sideSettings" title="打开设置"><span class="si" id="sideSettingsIco"></span><span class="label">设置</span></button>
+      <button class="side-btn" id="sideMobile" title="打开手机 App 连接面板"><span class="si" id="sideMobileIco"></span><span class="label">连接手机APP</span></button>
+    </div>
+    <div class="side-resizer" id="sideResizer" title="拖动调整分类栏宽度" role="separator" aria-orientation="vertical" aria-label="调整分类栏宽度"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="title-wrap">
+        <button class="back" id="backBtn" title="返回总览"></button>
+        <div class="title-text">
+          <h1 id="viewTitle">文件夹</h1>
+          <div class="sub" id="viewSub">—</div>
+        </div>
+      </div>
+      <div class="tools">
+        <button class="btn primary" id="uploadBtn" style="display:none" title="用手机扫码上传到这个文件夹">扫码上传</button>
+        <button class="btn" id="dupBtn" style="display:none" title="查看这个文件夹里内容重复的文件">重复文件</button>
+        <label class="search">
+          <span id="searchIcon"></span>
+          <input id="search" type="search" placeholder="搜索文件名…" autocomplete="off">
+          <kbd>Ctrl K</kbd>
+        </label>
+        <select id="sort" class="select" title="排序方式">
+          <option value="mtime_desc">最新修改</option>
+          <option value="mtime_asc">最早修改</option>
+          <option value="name_asc">名称 A → Z</option>
+          <option value="name_desc">名称 Z → A</option>
+          <option value="size_desc">大小 从大到小</option>
+          <option value="size_asc">大小 从小到大</option>
+          <option value="created_desc">最近归档</option>
+        </select>
+        <div class="seg" id="layoutToggle">
+          <button data-layout="grid" title="网格布局" id="layoutGrid"></button>
+          <button data-layout="table" title="表格布局" id="layoutTable"></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="filterbar" id="filterbar"></div>
+
+    <section class="content" id="content"></section>
+
+    <footer class="statusbar" id="statusBar">
+      <span id="statusScan"></span>
+    </footer>
+  </main>
+</div>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer"></aside>
+
+<!-- 预览窗口：双击文件打开，可最大化、可拖右下角改大小、方向键左右翻看 -->
+<div class="viewer" id="viewer">
+  <div class="viewer-box" id="viewerBox">
+    <div class="viewer-head" id="viewerHead">
+      <button class="vbtn" id="viewerPrev" title="上一个（←）"></button>
+      <div class="viewer-title" id="viewerTitle">—</div>
+      <button class="vbtn" id="viewerNext" title="下一个（→）"></button>
+      <span class="vgrow"></span>
+      <button class="vbtn" id="viewerMax" title="铺满窗口（也可以双击标题栏、按 F）">⛶</button>
+      <button class="vbtn" id="viewerClose" title="关闭（Esc）"></button>
+    </div>
+    <div class="viewer-stage" id="viewerStage"></div>
+    <div class="viewer-foot">
+      <span class="vmeta" id="viewerMeta"></span>
+      <span class="vgrow"></span>
+      <button class="btn sm" data-vact="play-mpv">内置播放器</button>
+      <button class="btn sm" data-vact="open-file">打开文件</button>
+      <button class="btn sm" data-vact="reveal-file">所在文件夹</button>
+      <button class="btn sm" data-vact="props">属性</button>
+    </div>
+    <div class="viewer-resize" id="viewerResize" title="拖动改变大小"></div>
+  </div>
+</div>
+
+<div class="ctx-menu hidden" id="ctxMenu"></div>
+<div id="modalRoot"></div>
+<div class="toasts" id="toasts"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
