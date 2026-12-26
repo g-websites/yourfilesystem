@@ -1,4 +1,4 @@
-# 只为你管理 v1.8.37
+# 只为你管理 v1.9.0
 
 一个本地优先的文件分类管理桌面工具：用「文件夹」组织文件，每个文件夹都能手机扫码上传；分类树用来给文件打标签；也可以接管任意本地目录，为目录里的文件建立档案（只建档，不移动、不复制、不改名）。配套的 **Android App**（`mobile-app\`）可以直接浏览这些文件夹、把手机照片视频传进来、把电脑上的文件下载到手机。
 
@@ -10,7 +10,7 @@
 
 ## 功能
 
-| 模块 | 说明 |
+ 模块 | 说明 |
 | --- | --- |
 | 文件夹 | 右侧默认是一个**居中的引导区**：文件夹图标 + 一句「还没有管理本地目录，请点击下方按钮添加本地目录」+ 一个实心「＋ 管理本地目录」按钮，点它挑电脑上已有的目录接管（只建档，不迁移、不复制、不改名）。已经有目录时，引导区换成文件夹卡片列表（每张卡片：名称、路径、`N 个文件 · X MB` 总体积、接管/新建徽标），右上角仍有「＋ 管理本地目录」可继续添加。页头只保留「N 个文件夹 · 共 M 个文件」一行统计，没有其他解释性文字。**启动程序时不会扫描任何目录**（几万个文件的目录开机就扫会把磁盘和 CPU 拉满），目录里的文件有增减时点文件夹上的「重新扫描」手动刷新档案 |
 | 文件夹内扫码上传 | 手机扫码上传是**文件夹的功能**：进入任意文件夹，点右上角「扫码上传」出二维码，手机同 Wi-Fi 扫码把相册照片、视频、文件直接传进这个文件夹；桌面列表实时刷新。**上传服务不会随软件启动而开**，只有点了「扫码上传」才监听端口（笔记本不用一直守着一个局域网服务）；想关随时关：二维码弹窗左下角「关闭上传服务」，关了下次点扫码上传会重新开 |
@@ -42,7 +42,7 @@
 | 插件（mpv / ffmpeg） | 预览要用的 **mpv** 和 **ffmpeg** 统一当插件管理。**1.57.0 起「装没装」按固定顺序逐级找、逐级验证**：① 数据目录的 `plugins`（再退到程序目录的 `plugins`、老版本的 `exe\mpv`）→ ② 设置里指定的路径与环境变量（`MPV_HOME` / `FFMPEG_HOME` 目录，`MPV_EXE` / `FFMPEG_EXE` / `FFMPEG_PATH` 具体文件）→ ③ `PATH` → ④ 常见安装位置（`D:\newsoft\...`、`C:\Program Files\...`、WinGet / scoop 的 shim）。**每一级都要真的执行一次 `--version` / `-version` 并读出版本号**，读得到才算有效；文件在、一跑就退的（缺 dll、被杀软拦、没下完整）会记进黑名单跳过、继续往下找，绝不用一个坏 exe 顶掉后面能用的那份。插件面板显示的那份，就是播放和抽帧真正会用的那份。**启动时一个插件界面都不会冒出来**（1.55.0，见下）。真的一个都找不到才需要装，装的那份放在**数据目录的 `plugins`** 下（和 `app.db`、`thumbs` 同一个地方：`plugins\mpv\mpv.exe`、`plugins\ffmpeg\ffmpeg.exe`），**不往程序安装目录里写**、也不用改系统 PATH；因为它排在候选第一位，**自己装的那份会盖过系统里的旧版**（想换回系统的，卸掉插件即可）；面板上「系统已装」那项只显示路径和版本、**不再摆安装按钮**。安装包里随带的 mpv 会在**首次启动时自动搬进数据目录**（只搬缺的，后台进行、先复制到临时目录校验通过再改名，搬到一半断电不会留下半份）；**换数据目录时插件跟着一起复制过去**，不会换了目录播放器就没了。**路径识别只做「文件在不在」的初筛，能不能用一律以「跑一次版本号」为准**（1.57.0：开机也不再为这个起进程——探测结果在进程内缓存，坏文件进黑名单不重试）。装法两种：**本地导入文件夹**（选装好 exe 的那层目录，会自己在子目录里找）、**本地导入压缩包**（直接扔官方 `.zip` / `.7z`，用 Windows 自带的 `tar.exe` 解）。程序不在应用内下载：面板给**官网下载页**链接（浏览器打开官方发布页，自己挑镜像/加速站下）和**复制直链到迅雷**（直链写进剪贴板，`mpv` 走 GitHub API 现查资产、`ffmpeg` 走 BtbN 直链；可在设置里填 `plugin_url_mpv` / `plugin_url_ffmpeg` 换源），用户自行下载后导入。安装**有进度条**（正在解压、正在放置文件），装完立刻校验文件完好、能读到版本号，失败会把目录清干净不留半成品；装好后 mpv 路径和 ffmpeg 路径的缓存自动失效，缩略图和播放立刻换成新装的。已装的显示「路径 · 体积 · 版本」，可以一键卸载（等于删掉 `plugins\<id>` 目录）。**1.55.0 起插件面板只在你要用时才出现**：启动、浏览、搜索、看 jpg/png、播音视频、上传下载……全程不弹任何插件界面；只有真的碰到「非 ffmpeg 不可」的两件事——HEIC / HEIF / TIFF 照片打不开、要重建视频封面——才在那一处给一句说明和「安装 ffmpeg」按钮，**点了才打开面板**，不点就继续用别的 |
 | 垃圾清理 | **右键菜单 →「垃圾清理…」**：自己指定几个「可以随时清空」的目录（软件缓存、临时导出、下载残片都行），每条可以写一句备注（失焦即存）；点「扫描」逐个算大小、文件数、子目录数，**按占用从大到小排**，下面给出合计；可以**清单个目录**，也可以**一键清理全部**，清理只删目录**里面的内容**、目录本身留着，清完立刻报价「清掉 xx GB（xx 个文件）」。安全上拦得很死：磁盘根目录、应用自己的资料/缩略图目录、受管文件夹（以及它的上下级）一律不让加；删不掉的项目（被占用、没权限）如实报数量不假装成功；清掉的路径如果以前建过档，档案会标成「缺失」，列表里不留幽灵。**1.71.0 起整个流程都留在这一页里**：扫描和清理不再整块重画页面（以前每次状态变化都重建弹窗，看着一闪），也不再用确认弹窗把页面顶掉——**页面顶部一条进度条**显示「正在扫描 2/4 · 目录名 · 已读 xx」/「正在清理 1/3 · 目录名 · 已清 xx」，单个大目录中途也在动（按目录数算不出百分比时走流动条），**扫描、清理的按钮在跑的时候自动禁用**；清理确认改成页内一条黄色提示条（「确定清理 / 取消」），确认完原地把数字归零、接着自动重扫一遍，全程不关窗、不跳页、不闪 |
 | 网络下载 | 任何右键菜单里都有「下载…」（文件夹卡片上叫「下载到该文件夹…」，点了直接把保存位置定在这个文件夹）：粘一个 `http` / `https` 链接（不写 `http://` 也认），选好存进哪个受管文件夹，还能**一层层点进子文件夹**再确定，点「开始下载」**立刻切到「历史记录」**看进度——百分比、已下载 / 总量、实时速度、存到哪一层，取消按钮就在那一行。下完的文件和上传的一样**自动建档、算 MD5、排队出缩略图**，列表里马上能看到（档案来源记作 `download`，不计入「上传」统计）。**1.69.0 起下载的东西一律存下来**：同名就改名成 `xxx (1).zip`，内容跟已有的完全一样也照存（只给一句提示），绝不覆盖、也绝不因为「看着像同一个文件」把你要的东西丢掉；真要清理可以去「重复文件」里一键删。**取消后临时文件立刻删掉**，目录里不留残片、也不建档。历史记录只放内存（重启清空，最多留 100 条），下载不设体积上限，面板关了也在后台继续跑。**1.62.0 起大文件走分段并行**：服务器支持 `Range`、文件 ≥ 8 MB 时开 **多条连接**各下一段（**1.64.0 起线程数由你在下载页自己选，1–10，默认 4**；选 1 就只用一条连接），直接写进同一个临时文件的对应偏移，下完校验长度、算 MD5、查重、改名、建档——同一台限速服务器（每连接 2 MB/s）上实测：单连接 1.93 MB/s，4 段 **7.45 MB/s**，提速 **3.9 倍**，列表里会标出实际用了几条（如「4 线程」；选了多条却没分成，会标「单连接」并说明原因）。**1.63.0 起进度里带预计剩余时间**（指数平滑速度算出来的，中途抖动不会乱跳，总长未知或慢到 1 KB/s 以下就不显示）。某段断了就从它停下的字节接着下（Range 续传），失败自动重试 3 次；服务器不给 Range、或文件不到 8 MB 就照旧单连接，不会反而变慢。**1.65.0 起支持 m3u8（HLS）视频**：网址以 `.m3u8` 结尾、或服务器说这是 mpegurl，就**自动按 HLS 处理**——自动抓播放列表，多档清晰度挑**带宽最高**那档，按你选的线程数并发抓分片（每片失败重试 3 次，AES-128 加密的分片自动用密钥解开）；下载页多了两个选项：「**合并为 MP4**」（默认，fMP4 分片直接拼接就是合法 MP4；TS 分片装了 ffmpeg 会无损转封装成 .mp4，没装则合并成 .ts 并说明原因）和「**下载分片不合并**」（按 m3u8 里写的**相对路径原样保存**成分片目录，子目录层级不塌，m3u8 文件一起存一份；取消则整个目录清掉）。历史记录里 m3u8 任务按**片数**显示进度（如「213 / 480 片」），总量是估出来的所以标「约」。**1.66.0 起下载能暂停、继续、失败重试**：每一行按状态给不同按钮——跑着的是「暂停 / 取消」，暂停后是「继续 / 取消」，失败后是「重试 / 取消」（取消后临时文件照样清干净）；**暂停和失败都保留已下的部分**，继续/重试时单连接用 `Range` 从断点接着下，分段并行的每一段也各自记着自己写到哪，只补没下完的（不会从头再来，也不会两截拼一起）；m3u8 更省——已经下完的分片直接跳过，只补剩下的。**网络卡死也能自己收场**：两分钟一个字节都没进来就判失败并提示「点重试能从断点接着下」，不会一直挂着转圈。**1.67.0 起请求头伪装成真浏览器**：以前 UA 写成 `Chrome/120.0 … OnlyForYouManage`（版本号少一段、还带自家后缀），Akamai 一类防护直接判机器人回 403——`dev.mysql.com` 的 MySQL 安装包就是这么下不下来的（浏览器能下）。现在换成格式合法的 Chrome UA + 浏览器必带的 `Accept` / `Accept-Language` / `sec-ch-ua` / `Sec-Fetch-*`，并带本站根地址作 `Referer`（防盗链站点要的），实测同一个链接 HEAD 200、`Range` 206、4 段并行都通；仍然禁压缩（`Accept-Encoding: identity`），保证分段按原始字节对得上。被站点拦住时不再只丢一个「服务器返回 403」：文案会说清是「防盗链 / 人机校验」，并给出「**浏览器打开**」按钮（失败那一行多出来的第三个按钮），一键交给系统浏览器下，下完拖回文件夹就行；404 说「链接失效」、429 说「被限流，等会儿重试」、5xx 说「对方服务器出错，已下的不会白下」。**1.68.0 起下载前先查同名文件**：点「开始下载」时先探一次目标文件夹（文件名优先用服务器 `Content-Disposition` 给的，拿不到才按网址猜），**当前目录里已有同名文件就在面板里问一句「当前文件目录中已存在同名文件「xxx」，是否继续下载？」**——选「继续下载」才真下，选「取消」就停在那儿；继续时新文件另存成 `xxx (1).zip`，**原来的同名文件一个字节都不动**。同一目录里大小也一样的会多一句「大小也一样（很可能就是同一个文件）」，提醒你可能白下一次；换了保存文件夹、钻了子目录、改了下载地址，这条提示自动作废，下次点开始重新查。探测失败（没网、站点抽风）不拦，直接放行让下载自己去报错。m3u8 的名字要解析播放列表才知道，这一步不拦，交给合并文件名 / 分片目录那套避让逻辑 |
-| 软件授权 | **离线授权（1.72.0）**：软件标识固定 `yourfilesystem`，验签公钥从 `auth/keys/pubkey` 一起编进 `只为你管理.exe`（复用 `auth/core` 校验规则与机器码算法，exe 里不含私钥）。**右键菜单与窗口左上角菜单都新增「授权…」**：打开授权页自动按主板序列号 + 硬盘序列号 + 软件标识生成**本机机器码**（可一键复制）；把授权方用「授权码生成工具」签发的授权码粘贴进来点「验证」，通过后展示**软件标识、软件名称、本机机器码、授权开始时间、截止时间、剩余时间**（剩余时间每秒刷新；过期会立刻变红提示重新授权）。授权码保存在本机设置表，重启自动校验仍有效；**未授权时启动先弹一次授权页，之后每 1 分钟自动再弹**（正开着授权页时不打断输入；已验证有效或已过期都按当前时间实时判断）。界面见 `docs/screenshot-license-1.72.0.png`。**1.8.36 起授权页支持自助授权**：授权页顶部新增蓝色「自助授权」提示块，写明「可以前往 https://pdshow.cn 网站，点击进入『软件工具授权』这个产品，点击『演示环境』即可打开自助授权页面」，并带一个「前往 https://pdshow.cn」按钮（锁定时也可点），点一下用系统默认浏览器打开网站（`OpenSelfServiceLicense`），自己就能在演示环境里自助获取授权码，不用再找授权方人工签发。**1.8.37 起这条自助授权提示只在未授权或授权过期时显示**：`paintLicense()` 按 `cur.authorized` 切换 `#licSelf` 显示/隐藏（已授权且未过期 → 隐藏，`licensePaneHTML()` 首屏也按 `prefetched.authorized` 提前隐藏避免闪一下），同时授权页顶部说明在已授权时只说「授权信息会保存在本机，重启仍有效。」，不再出现自助授权入口的字样；未授权 / 授权过期时照常显示提示块和「前往 https://pdshow.cn」按钮 |
+| 软件授权 | **离线授权（1.72.0）**：软件标识固定 `yourfilesystem`，验签公钥与校验规则来自 `pc-app/licensing`（与「只为你记账」同一套 Ed25519 离线授权算法、同一把公钥，`licensing/public.pem` 编译时一起编进 `只为你管理.exe`，exe 里不含私钥）。**1.9.0 起**：授权模块从独立 `auth` 迁到 `pc-app/licensing`，机器码生成改用修复后的算法——主板 / BIOS / 硬盘序列号读不到或为厂商占位符时改用空字符串占位参与计算、不再报错；机器码与验签的软件标识固定为 `yourfilesystem`。**右键菜单与窗口左上角菜单都新增「授权…」**：打开授权页自动按主板序列号 + 硬盘序列号 + 软件标识生成**本机机器码**（可一键复制）；把授权方用「授权码生成工具」签发的授权码粘贴进来点「验证」，通过后展示**软件标识、软件名称、本机机器码、授权开始时间、截止时间、剩余时间**（剩余时间每秒刷新；过期会立刻变红提示重新授权）。授权码保存在本机设置表，重启自动校验仍有效；**未授权时启动先弹一次授权页，之后每 1 分钟自动再弹**（正开着授权页时不打断输入；已验证有效或已过期都按当前时间实时判断）。界面见 `docs/screenshot-license-1.72.0.png`。**1.8.36 起授权页支持自助授权**：授权页顶部新增蓝色「自助授权」提示块，写明「可以前往 https://pdshow.cn 网站，点击进入『软件工具授权』这个产品，点击『演示环境』即可打开自助授权页面」，并带一个「前往 https://pdshow.cn」按钮（锁定时也可点），点一下用系统默认浏览器打开网站（`OpenSelfServiceLicense`），自己就能在演示环境里自助获取授权码，不用再找授权方人工签发。**1.8.37 起这条自助授权提示只在未授权或授权过期时显示**：`paintLicense()` 按 `cur.authorized` 切换 `#licSelf` 显示/隐藏（已授权且未过期 → 隐藏，`licensePaneHTML()` 首屏也按 `prefetched.authorized` 提前隐藏避免闪一下），同时授权页顶部说明在已授权时只说「授权信息会保存在本机，重启仍有效。」，不再出现自助授权入口的字样；未授权 / 授权过期时照常显示提示块和「前往 https://pdshow.cn」按钮 |
 | 菜单 | 点**标题栏最左边那个图标**（或按 `Alt+空格`）弹出 Windows 原生的窗口菜单：设置 / 授权 / 手机APP / 插件 / 下载器 / 垃圾清理 / 关于 / 关注我 / ── / 还原 / 移动 / 大小 / 最小化 / 最大化 / ── / 关闭。设置打开数据目录 / 每页数量面板；授权打开离线授权页；手机APP 显示连接地址与配对码；插件打开插件面板（安装状态、进度、官网下载链接与本地导入）；下载器打开下载 / 历史记录面板；垃圾清理打开清理目录面板；关于显示软件名称、版本、打包时间、作者（小小软件藏宝阁）；**关注我（1.73.0 起三个关注页合并）**用一个页面三个 tab 切换（微信公众号 / 小红书 / 抖音，扫码即关注）。**左侧分类栏和右侧内容区的空白处都能右键**（1.32.0 / 1.33.0 / 1.35.0，1.42.0 起和原生菜单完全对齐；**1.73.0 起顺序统一为 设置 / 授权 / 手机APP / 插件 / 下载器 / 垃圾清理 / 关于 / 关注我**，且所有右键菜单项**不再带省略号「…」**）：出的菜单就是这个原生下拉菜单的翻版——设置 / 授权 / 手机APP / 插件 / 下载器 / 垃圾清理 / 关于 / 关注我 / ── / 还原 / 移动 / 大小 / 最小化 / 最大化 / ── / 关闭（这几项窗口操作走同一个 `WM_SYSCOMMAND` 入口，行为和点原生菜单一样）；压在分类项上仍是分类自己的菜单（新建子分类 / 重命名分类 / 下载器 / 删除分类），压在文件夹卡片上是文件夹菜单（打开 / 手机扫码上传 / 下载到该文件夹 / 重命名 / 重新扫描 / 打开所在位置 / 取消管理），压在文件卡片上仍是文件菜单（预览 / 重命名 / 属性 / 加入分类 / 打开文件 / 打开方式 / 打开所在文件夹 / 下载器 / 删除文件，同样不再带省略号）。侧栏底部那个「设置」按钮曾在 1.29.0 去掉，**1.8.28 起在分类栏最下方重新放了「设置」和「连接手机APP」两个按钮**（分别打开设置面板、手机 App 连接面板），并把分类栏右侧分割线做成可拖拽调宽（见「侧栏」一行）；1.30.0 加过的那条客户区菜单栏、以及 1.29.1 删掉的五个系统项，都在 1.31.0 一并回退了 |
 | 统一弹窗：设置与工具（1.8.31） | 把 **设置、授权、手机APP、插件、下载器、垃圾清理、关注我、关于** 8 个功能整合在同一个弹窗页面里：**左侧是垂直 tab 栏**（带图标，当前项高亮），**右侧是内容区**，点左边任意 tab 只切换右侧内容、弹窗不闪不重开；顶部显示当前页标题和关闭按钮，Esc 或点遮罩可关闭。**左侧分类栏最下方的「设置」按钮直接打开这个弹窗，并默认定位在「设置」页**；「连接手机APP」按钮直接定位到「手机APP」页。窗口菜单和侧栏/内容区右键菜单里的各项（设置 / 授权 / 手机APP / 插件 / 下载器 / 垃圾清理 / 关于 / 关注我）也都打开同一个弹窗并切到对应 tab；从文件夹右键「下载到该文件夹…」进入时仍会自动带上目标文件夹。授权锁定时整窗仍锁定在「授权」页：其他 tab 变灰不可点、所有关闭入口隐藏，点「联系他」切到「关注我」页后旁边有「返回授权」并可保留已填的授权码。界面见 `docs/screenshot-hub-settings-1.8.31.png`、`docs/screenshot-hub-mobile-1.8.31.png` |
 | 侧栏（1.8.28） | 左侧分类栏固定在最左边，**最下方有两个按钮**：「设置」（齿轮图标，打开数据目录 / 每页数量设置面板；1.8.31 起打开统一弹窗「设置与工具」并默认定位在「设置」页）和「连接手机APP」（手机图标，打开手机 App 地址、配对码与已连接设备面板；1.8.31 起打开同一弹窗并定位在「手机APP」页）；授权页锁定时点这两个按钮会提示先完成授权。**分类栏右侧那条分割线可以按住左右拖动来调整分类栏宽度**：默认 246px，最窄 180px、最宽 520px（窗口变窄时自动收缩，始终给右侧内容区留出 480px 以上），松手后宽度记在本机，下次启动照样生效；双击分割线恢复默认宽度；鼠标移到分割线上会高亮，拖动时整窗显示左右调整光标 |
@@ -133,100 +133,102 @@
 ## 项目结构
 
 ```
-filesystem/
-├── main.go                 # Wails 启动、窗口与资源服务配置
-├── app.go                  # App 生命周期、设置、对话框、缩略图/原图 HTTP 服务
-├── db.go                   # SQLite 建表、迁移、分类树、文件列表与删除
-├── scan.go                 # 文件夹接管与扫描建档（只看本层）
-├── thumbs.go / exif.go     # 缩略图异步队列、图片缩放、EXIF 方向
-├── mpv.go                  # 内置播放器：查找 mpv、起播放窗口
-├── plugins.go              # 插件（mpv / ffmpeg）：状态、官网下载链接、本地导入、进度
-├── upload.go               # 局域网上传服务（一个文件夹一个口令）、二维码、落盘
-├── mobileapi.go            # 手机 App 的局域网 JSON 接口：目录/文件/缩略图/大图/下载/上传（配对码鉴权）
-├── mobileupload.go         # 手机分片续传：init/chunk/done/abort，半成品存 数据目录\tmp\mobile-uploads
-├── mobilemedia.go          # 手机看视频/听音频：/m/media 走 http.ServeContent，认 Range 能拖进度条
-├── mobileoffice.go         # 手机看文档：/m/doc 复用 docpreview 的解析，Office→HTML、PDF 交手机渲染
-├── mobilecategory.go       # 手机端分类：列表（含子分类计数）、新建/改名/删除、文件归类
-├── datadir.go              # 数据目录定位、老数据搬迁、换目录迁移
-├── dups.go / filemd5.go    # 重复文件识别：只对同大小候选算 MD5、指纹复用
-├── imageview.go            # HEIC/TIFF 转 JPEG 预览（纯内存 LRU）
-├── docpreview.go           # docx/xlsx/pptx/文本 解析成独立预览页
-├── fileops.go              # 文件重命名等就地操作
-├── proc_windows.go         # 子进程创建时隐藏控制台窗口
-├── models.go / util.go     # 数据结构、类型识别、路径与网络工具
-├── sysmenu_windows.go      # 窗口左上角系统菜单：加「设置…」「关于…」「插件…」「手机 App…」并接管点击
-├── app_test.go             # 集成测试：核心流程 / 老库迁移 / 上传 HTTP / 播放器查找
-├── VERSION                 # 版本号（唯一来源，构建脚本读取）
-├── player/                 # 【暂停研发】goPlayer：mpv 内核 + WebView2 自绘控件条
-│   ├── main.go             # 播放器窗口（1180x720，绑定 App）
-│   ├── app.go              # 窗口布局（视频子窗口 + 底部 64px 控件条）、前端 API
-│   ├── mpv.go              # mpv 进程与 JSON IPC（Overlapped 管道读写）、状态广播
-│   ├── win32.go            # 子窗口创建/定位/查找（EnumWindows、SetWindowPos 等）
-│   └── frontend/dist/      # 控件条界面（原生 HTML/CSS/JS，内嵌进 exe）
-├── frontend/
-│   ├── dist/               # 桌面端界面（原生 HTML/CSS/JS，内嵌进 exe）
-│   └── mobile/upload.html  # 手机端上传页面（内嵌进 exe）
-├── runtime/mpv/            # 内置播放器 mpv 的来源目录（构建时复制到 dist/plugins/mpv）
-├── mobile-app/             # Android App（Java + Material 3，Gradle 工程，见其中的 README）
-│   ├── app/src/main/       # 界面与网络代码：首页连接、文件夹浏览、图片预览、上传下载
-│   ├── tools/              # 联调脚本：准备隔离测试数据、打 APK
-│   └── README.md           # 怎么编译、怎么调试、接口约定
-├── assets/                 # 原始素材（应用图标源图、微信公众号宣传图）
-├── docs/                   # 界面截图
-├── build/appicon.png       # 应用图标（主程序和 goPlayer 共用）
-├── rsrc_windows_amd64.syso # 由图标生成的 Windows 资源
-├── build.ps1               # 一键构建脚本
-└── wails.json              # Wails 配置
+yourfilesystem/
+├── pc-app/                       # PC 端（Wails 桌面应用，Go + SQLite）
+│   ├── main.go                 # Wails 启动、窗口与资源服务配置
+│   ├── app.go                  # App 生命周期、设置、对话框、缩略图/原图 HTTP 服务
+│   ├── db.go                   # SQLite 建表、迁移、分类树、文件列表与删除
+│   ├── scan.go                 # 文件夹接管与扫描建档（只看本层）
+│   ├── thumbs.go / exif.go     # 缩略图异步队列、图片缩放、EXIF 方向
+│   ├── license.go              # 离线授权接入：机器码、授权码验证、未授权锁定（用 licensing 包）
+│   ├── mpv.go / plugins.go     # 内置播放器（mpv）与插件（mpv / ffmpeg）管理
+│   ├── upload.go               # 局域网上传服务（一个文件夹一个口令）、二维码、落盘
+│   ├── mobileapi.go            # 手机 App 的局域网 JSON 接口（配对码鉴权）
+│   ├── mobileupload.go         # 手机分片续传：init/chunk/done/abort
+│   ├── mobilemedia.go          # 手机看视频/听音频：/m/media 走 http.ServeContent，认 Range
+│   ├── mobileoffice.go         # 手机看文档：/m/doc 复用 docpreview 的解析
+│   ├── mobilecategory.go       # 手机端分类：列表、新建/改名/删除、文件归类
+│   ├── datadir.go              # 数据目录定位、老数据搬迁、换目录迁移
+│   ├── dups.go / filemd5.go    # 重复文件识别：只对同大小候选算 MD5、指纹复用
+│   ├── imageview.go            # HEIC/TIFF 转 JPEG 预览（纯内存 LRU）
+│   ├── docpreview.go           # docx/xlsx/pptx/文本 解析成独立预览页
+│   ├── fileops.go              # 文件重命名等就地操作
+│   ├── proc_windows.go         # 子进程创建时隐藏控制台窗口
+│   ├── models.go / util.go     # 数据结构、类型识别、路径与网络工具
+│   ├── sysmenu_windows.go      # 窗口左上角系统菜单
+│   ├── licensing/              # 离线授权算法包（Ed25519；公钥编进 exe，私钥不入库）
+│   │   ├── core.go             # 授权码生成/解析/校验、机器码算法
+│   │   ├── hw_windows.go       # 读取主板/BIOS/硬盘序列号（读不到用空占位）
+│   │   ├── hw_other.go         # 非 Windows 占位
+│   │   ├── pubkey.go / public.pem  # 内置验签公钥（与「只为你记账」同一把）
+│   │   └── core_test.go
+│   ├── frontend/
+│   │   ├── dist/               # 桌面端界面（原生 HTML/CSS/JS，内嵌进 exe）
+│   │   └── mobile/upload.html  # 手机端上传页面（内嵌进 exe）
+│   ├── assets/                 # 原始素材（应用图标源图、公众号宣传图等）
+│   ├── build/appicon.png       # 应用图标（供 go-winres 生成 exe 图标与版本资源）
+│   ├── build.ps1               # 一键构建脚本（读 VERSION、go-winres、go build）
+│   ├── wails.json              # Wails 配置
+│   └── VERSION                 # 版本号（唯一来源，构建脚本读取）
+├── mobile-app/                 # Android App（Java + Material 3，Gradle 工程，见其中的 README）
+├── README.md
+└── .gitignore
 ```
+
+> 早期根目录下的独立 `auth/` 模块已移除，授权逻辑统一由 `pc-app/licensing` 承担；`player/`、`runtime/`、`docs/` 等目录当前仓库未包含。
 
 ## 构建
 
+以下命令均在 `pc-app` 目录下执行：
+
 ```powershell
-# 方式一：脚本（推荐，自动读取 VERSION、重建资源、注入版本号）
+# 方式一：脚本（推荐，自动读取 VERSION、用 go-winres 写入图标和版本资源、注入版本号）
+cd pc-app
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 # 方式二：手动
 go build -trimpath -tags "desktop,production" -ldflags "-w -s -H windowsgui -X main.appVersion=$(Get-Content VERSION)" -o "dist\只为你管理.exe" .
 ```
 
-重新生成图标资源（修改 `build/appicon.png` 后）：
+重新生成图标资源（修改 `build/appicon.png` 后，需已安装 `go-winres`）：
 
 ```powershell
-cd build
+cd pc-app\build
 go-winres simply --arch amd64 --manifest gui --icon appicon.png --product-name "只为你管理" `
-  --original-filename "只为你管理.exe" --file-version 1.21.0.0 --product-version 1.21.0.0
+  --original-filename "只为你管理.exe" --file-version 1.9.0.0 --product-version 1.9.0.0
 move rsrc_windows_amd64.syso ..\rsrc_windows_amd64.syso
 ```
 
-goPlayer 源码仍保留在 `player\`，但**默认不构建、不打包**；要继续调试时加开关：
+构建脚本依赖 `%USERPROFILE%\go\bin\go-winres.exe`（`go install github.com/tc-hib/go-winres@latest`）和 `pc-app\build\appicon.png`，找不到时会跳过图标与文件版本写入。产物为 `pc-app\dist\只为你管理-release-版本号.exe`。
+
+运行测试：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -WithGoPlayer
+cd pc-app
+go vet . ./licensing
+go test ./licensing
+go test -count=1 .
 ```
 
-运行测试（6 个：核心流程、老库迁移、老档案归位、上传 HTTP、打开所在文件夹命令行、内置播放器查找）：
-
-```powershell
-go test -v .
-```
-
+安卓正式包：`mobile-app` 下跑 `tools\build-apk.ps1 -Release`，产物为 `mobile-app\dist\只为你管理-release-版本号.apk`。
 ## 版本号规则
 
-版本号只有一个来源：仓库根目录的 **`VERSION`** 文件（当前 `1.21.0`）。`build.ps1` 会读取它，注入到程序内部和 exe 的文件属性里，界面上的版本号也来自后端，所以只改这一处就够。
+版本号只有一个来源：**`pc-app\VERSION`** 文件（当前 `1.9.0`）。`pc-app\build.ps1` 会读取它，注入到程序内部与 exe 文件属性（资源管理器 → 属性 → 详细信息 → 文件版本）；`wails.json` 的 `info.productVersion` 和 `app.go` 的兜底 `appVersion` 同步保持一致，界面上的版本号来自后端。
 
 - 语义化版本 `主.次.修`：**次** +1 = 加功能/改结构；**修** +1 = 只修 bug；**主** +1 = 不兼容的大改版
 - 每次改动（包括纯文案、样式的小改）都要先改 `VERSION` 再重新构建，保证安装包和源码版本一致
 - 界面、手机上传页、状态栏、exe 属性（资源管理器 → 属性 → 详细信息 → 文件版本）自动同步为 `x.y.z.0`
 - `app.go` 里的 `appVersion` 只是不走脚本时的兜底值，正常构建会被 `VERSION` 覆盖
+- **1.8.18 起**：电脑端 `VERSION` 与手机端 `mobile-app\app\build.gradle` 的 `versionName` 保持同一个版本号，手机端 `versionCode` 每次发版同步加 1；没有特别说明时只递增最后一位
+- **1.9.0**：明确指定的版本升级（次位 +1，对应 `pc-app/` 目录重构与 `pc-app/licensing` 授权模块迁移），手机端同步 `versionName 1.9.0`、`versionCode 31`
 
-发版步骤：改 `VERSION` → 跑 `build.ps1` → **只发 `dist\只为你管理-release-版本号.exe` 这一个文件**（1.51.0 起构建不再打包插件，mpv / ffmpeg 由用户在「插件…」面板里自行安装；`dist` 里的 `app.db` / `thumbs` / `webview` / `app.log` / `plugins` 都是本机数据，别打进包）→ 更新下面的更新记录。安卓正式包：`mobile-app` 下跑 `tools\build-apk.ps1 -Release`，产物为 `mobile-app\dist\只为你管理-release-版本号.apk`（版本号取 `app\build.gradle` 的 `versionName`）。
-
-**版本号规则（1.8.18 起）**：电脑端 `VERSION` 与手机端 `mobile-app\app\build.gradle` 的 `versionName` 保持同一个版本号（当前固定基准 `1.8.18`）；以后没有特别说明，任何调整都只递增最后一位（如 `1.8.19`、`1.8.20`），中间位保持不变，电脑端和手机端相同。手机端 `versionCode` 每次发版同步加 1。
-
+发版步骤：改 `pc-app\VERSION` → 在 `pc-app` 下跑 `build.ps1` → **只发 `pc-app\dist\只为你管理-release-版本号.exe` 这一个文件**（1.51.0 起构建不再打包插件，mpv / ffmpeg 由用户在「插件…」面板里自行安装；`dist` 里的 `app.db` / `thumbs` / `webview` / `app.log` / `plugins` 都是本机数据，别打进包）→ 更新下面的更新记录。安卓正式包：`mobile-app` 下跑 `tools\build-apk.ps1 -Release`，产物为 `mobile-app\dist\只为你管理-release-版本号.apk`（版本号取 `app\build.gradle` 的 `versionName`）。
 ## 更新记录
 
 | 版本 | 内容 |
 | --- | --- |
+| **1.9.0** | **项目结构调整为 `pc-app/` + 授权模块改用 `pc-app/licensing` + 修复机器码生成**。① PC 端源码（Go 源码/测试、`go.mod`、`go.sum`、`wails.json`、`VERSION`、`build.ps1`、`frontend/`、`assets/`、`licensing/`）统一迁入 `pc-app/`，根目录只保留 `README.md`、`.gitignore`、`mobile-app/`。② 移除独立 `auth/` 模块，主程序 `license.go` 改用 `onlyforyou/licensing`（`Key` / `Fingerprint` / `ReadHardwareSerials` / `MachineCode` / `Verify` / `CheckExpiry` / `FormatRemain`），`go.mod` 去掉 `onlyforyou/auth` 依赖与 `replace`。③ 授权算法与「只为你记账」同一套（`pc-app/licensing` 自 `youraccountbook/pc-app/internal/licensing` 迁移，公钥 `public.pem` 一致）：授权码 = `base64(软件标识|签发时间戳|有效期时间戳|机器码|Ed25519 签名)`，机器码 = `SHA-256("OFY-MACHINE-V1|主板序列号|硬盘序列号|软件标识")` 前 10 字节按 5bit 编码为 `XXXX-XXXX-XXXX-XXXX`；**修复机器码生成**：主板/BIOS/硬盘序列号读不到或为厂商占位符时改用空字符串占位参与计算，不再报错；机器码与验签的软件标识固定 `yourfilesystem`。④ 授权测试改用临时生成的 Ed25519 密钥对注入 `App.testLicenseKey`，不再引用私钥文件。⑤ 构建配合 `go-winres`（`pc-app/build/appicon.png`）把图标与文件版本写进 exe。验证：`go vet . ./licensing`、`go test ./licensing`（14 用例）、`go test -count=1 .` 全绿；版本升至 `1.9.0`（手机端 `versionName 1.9.0`、`versionCode 31`），产物 `pc-app\dist\只为你管理-release-1.9.0.exe` |
+|
 | **1.8.37** | **已授权后不再显示自助授权提示，只有未授权或授权过期才提醒**。`frontend\dist\app.js`：新增常量 `LIC_DESC_OK`（「授权信息会保存在本机，重启仍有效。」）与 `LIC_DESC_UNAUTH`（含「也可以按下方『自助授权』入口自己获取授权码」的说明）；`licensePaneHTML(initialLocked, initialAuthorized)` 接收初始授权状态，已授权时说明用 `LIC_DESC_OK` 且 `#licSelf` 首屏就带 `style="display:none"`（`renderLicensePane()` 传入 `!!(prefetched && prefetched.authorized)`，避免打开瞬间闪出提示块）；`paintLicense()` 里按 `cur.authorized` 切换 `#licSelf` 的 `display` 与 `#licDesc` 文案——已授权（有效且未过期）隐藏提示块、说明不提自助授权；未授权或授权过期（`authorized=false, expired=true`）恢复显示提示块和「前往 https://pdshow.cn」按钮；点「验证」通过后 `paintLicense(res, true)` 立即隐藏。`node --check frontend\dist\app.js` 通过；无头 Edge + 模拟后端实测：已授权时授权页无「自助授权 / pdshow.cn」字样且 `#licSelf` 不显示、说明只剩保存提示；未授权时提示块与按钮正常显示、点击仍调用 `OpenSelfServiceLicense`；授权过期（`expired=true, authorized=false`）同样显示。`go vet .`、`go test -count=1 .` 全绿；版本升至 `1.8.37`（手机端 `versionCode` 30，两端同步发版），产物 `dist\只为你管理-release-1.8.37.exe`、`mobile-app\dist\只为你管理-release-1.8.37.apk` |
 | **1.8.36** | **软件授权页面支持自助授权**。`frontend\dist\app.js` 的 `licensePaneHTML()`：授权页说明补上「也可以按下方『自助授权』入口自己获取授权码」，并在「本机信息」上方新增蓝色提示块 `.lic-self`——标题「自助授权」，正文「可以前往 https://pdshow.cn 网站，点击进入『软件工具授权』这个产品，点击『演示环境』即可打开自助授权页面」，下面带「前往 https://pdshow.cn」主按钮（`data-mact="lic-selfsite"`）；锁定时（`[data-lic-close]` 只隐藏关闭入口）这个按钮仍可点，去「关注我」/「联系他」不受影响。点击处理调后端 `OpenSelfServiceLicense`，成功 toast「已在浏览器打开 https://pdshow.cn，点击进入『软件工具授权』→『演示环境』即可打开自助授权页面」，打不开浏览器时提示手动访问。`license.go` 新增常量 `licenseSelfServiceURL = "https://pdshow.cn"` 与 `OpenSelfServiceLicense()`（走 `shellOpen` 用系统默认浏览器打开）。`frontend\dist\style.css` 新增 `.lic-self` / `.lic-self-t` / `.lic-self-text` / `.lic-self-act` 样式（淡蓝底 + 蓝框，网址可选中复制）。`node --check frontend\dist\app.js` 通过；`go vet .`、`go test -count=1 .` 全绿；版本升至 `1.8.36`（手机端 `versionCode` 29，两端同步发版），产物 `dist\只为你管理-release-1.8.36.exe`、`mobile-app\dist\只为你管理-release-1.8.36.apk` |
 | **1.8.35** | **Android 端把「最小化 / 切走 / 息屏」也判定为离线：进入后台立即发 `exit` 心跳并停止轮询，再次回到前台立即发 `start` 心跳恢复在线并重新开始轮询**。新增 `mobile-app\app\src\main\java\com\ofy\mobile\OfyApp.java`：继承 `Application` 并实现 `Application.ActivityLifecycleCallbacks`，用 `started` 计数统计处于 started 状态的 Activity 数来判定整个 App 是否在前台——`onActivityStarted` 时若 `started == 0` 先调用 `HeartbeatManager.onAppForeground()` 再自增（从桌面/其它 App 回到本 App 的任意页面即触发上线）；`onActivityStopped` 先自减（不小于 0），当减到 0 时若 `activity.isChangingConfigurations()` 直接返回（旋转屏幕重建不算最小化），否则按 `activity.isFinishing()` 调用 `HeartbeatManager.onAppBackground(finishing)`；`onCreate` 注册回调。App 内部页面跳转（A 启动 B 时 B 先 onStart 使计数变为 2，A 再 onStop 减回 1）计数不归零，因此不会误判离线。新增 `HeartbeatManager.java`：统一管理连接后的心跳状态（`enabled` / `foreground` / `polling` / `offlineAnnounced`），`enable()` 开启 15 秒轮询（若当时已不在前台则直接发 `exit` 标记离线），`disable()` 停止并清标记；`onAppBackground(finishing)` 置 `foreground=false`、停止轮询、仅首次发 `exit`（按返回键退出时等待最多 1700ms 尽量送达，按 Home / 切走 / 息屏时独立线程异步发送不阻塞界面）；`onAppForeground()` 置 `foreground=true`、发 `start` 并重新开始每 15 秒 `poll`；所有心跳请求通过同一把锁串行发送，且排队中的 `start` / `poll` 若执行时已进入后台或已断开则直接作废，保证切后台时 `exit` 一定最后到达电脑端。`MainActivity.java`：移除原先散落在 Activity 内的定时心跳、`onResume`、退出心跳与 `onStop` / `onDestroy` 逻辑，`onConnected` 只调用 `HeartbeatManager.enable()`，`onFailed` / `doDisconnect` 调用 `HeartbeatManager.disable()`，`onDestroy` 只保留 `stopRemainTick()`；连接认证后立即发 `start` 心跳的启动上线逻辑保持不变。`AndroidManifest.xml`：`<application>` 增加 `android:name=".OfyApp"`。真机模拟器端到端实测（ofy14 模拟器 + 电脑端临时联调服务，每 80ms 记录设备状态）：首次配对后电脑端 `online=true, exited=false`；**按 Home 最小化**后约 1.89 秒（含 adb 按键下发耗时）电脑端变为 `online=false, exited=true`，**后台保持 17 秒无任何新心跳、`lastSeenAt` 未再刷新**（确认后台轮询已停止）；**重新进入 App** 后约 174ms 恢复 `online=true, exited=false`，再等 17 秒观察到 `lastSeenAt` 前进 15 秒（定时轮询已恢复）；**按返回键退出**后约 913ms 变为 `online=false, exited=true`；**按电源键息屏**后约 889ms 离线、**亮屏回到 App** 后约 142ms 恢复在线。`pwsh .\tools\build-apk.ps1 -Release` 与 `build.ps1` 均构建成功；版本升至 `1.8.35`（手机端 `versionCode` 28，两端同步发版），产物 `dist\只为你管理-release-1.8.35.exe`、`mobile-app\dist\只为你管理-release-1.8.35.apk` |
