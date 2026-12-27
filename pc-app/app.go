@@ -24,7 +24,7 @@ import (
 
 // 版本号以仓库根目录的 VERSION 文件为准，构建脚本会通过 -ldflags -X 注入；
 // 这里的默认值仅用于 `go run` / `wails dev` 这类不走脚本的场景。
-var appVersion = "1.9.0"
+var appVersion = "1.9.1"
 
 // 打包时间同样由 build.ps1 通过 -ldflags -X main.buildTime 注入。
 var buildTime = "开发版（未走构建脚本）"
@@ -209,6 +209,8 @@ func (a *App) startup(ctx context.Context) {
 		return
 	}
 	a.startThumbWorkers(3)
+	// 修复 HEIC 分块图不能缩放后，把旧版本记成 failed 的 HEIC 缩略图重新排队一次
+	a.retryFailedHeicThumbsOnce()
 	// 随包带的 mpv / ffmpeg 搬到数据目录的 plugins 下（只搬缺的，体积大所以放后台）
 	go a.adoptBundledPlugins()
 	// 不再开机全量排队缩略图：改为「列表查到哪些才生成哪些」，见 ListFiles。

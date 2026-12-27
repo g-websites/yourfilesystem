@@ -14,15 +14,19 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"net/http"
 	"os"
 	"os/exec"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // webSafeImage 判断 WebView2 能不能自己解码这个图片扩展名。
@@ -145,21 +149,50 @@ func (a *App) imageViewBytes(id int64, abs string, mtime int64) ([]byte, error) 
 
 // transcodeImageJPEG 让 ffmpeg 把第一帧转成 JPEG 从 stdout 吐出来，全程不落盘。
 func (a *App) transcodeImageJPEG(abs string) ([]byte, error) {
+	return a.transcodeImageJPEGAt(abs, viewMaxEdge, viewQuality)
+}
+
+// transcodeImageJPEGAt 按指定长边和 JPEG 质量转码。
+func (a *App) transcodeImageJPEGAt(abs string, maxEdge int, quality string) ([]byte, error) {
 	ff := a.findFFmpeg()
 	if ff == "" {
 		return nil, errors.New("这台电脑没找到 ffmpeg，" + strings.ToUpper(fileExt(abs)) + " 照片解不了。装一个 ffmpeg（或在设置里指定 ffmpeg 路径）即可预览。")
 	}
-	cmd := exec.Command(ff,
-		"-hide_banner", "-loglevel", "error",
-		"-i", abs,
-		"-frames:v", "1",
-		// 长边压到 viewMaxEdge，避免手机 4800 万像素的原图把内存撑爆；-2 保证高度是偶数
-		"-vf", fmt.Sprintf("scale=%d:-2:force_original_aspect_ratio=decrease", viewMaxEdge),
-		"-f", "image2pipe",
-		"-c:v", "mjpeg",
-		"-q:v", viewQuality,
-		"-",
-	)
+	ext := fileExt(abs)
+	if ext == "heic" || ext == "heif" {
+		// iPhone 的 HEIC 常见分块（Tile Grid）编码，ffmpeg 会自动生成 complex filtergraph；
+		// 这时再叠加 -vf scale 会被拒绝（Simple and complex filtering cannot be used together）。
+		// 先用 `ffmpeg -i` 探出转正后的显示尺寸，再用输出参数 -s WxH 缩放。
+		if w, h, ok := probeFFmpegDisplaySize(ff, abs); ok {
+			if tw, th := fitFFmpegSize(w, h, maxEdge); tw > 0 && th > 0 {
+				size := fmt.Sprintf("%dx%d", tw, th)
+				if body, err := runFFmpegImageJPEG(ff, abs, "", size, quality); err == nil {
+					return body, nil
+				} else {
+					log.Printf("HEIC 缩放转码失败（%s），改用原始尺寸重试：%v", abs, err)
+				}
+			}
+		}
+		// 探测失败或缩放失败：不加缩放滤镜直接出图，保证至少能预览
+		return runFFmpegImageJPEG(ff, abs, "", "", quality)
+	}
+	// 非 HEIC（TIFF 等）沿用滤镜缩放，长边压到 maxEdge，-2 保证高度是偶数
+	vf := fmt.Sprintf("scale=%d:-2:force_original_aspect_ratio=decrease", maxEdge)
+	return runFFmpegImageJPEG(ff, abs, vf, "", quality)
+}
+
+// runFFmpegImageJPEG 执行 ffmpeg 把首帧转成 JPEG 输出到 stdout。
+// vf 与 size 二选一：size 是输出分辨率（WxH），用于不能叠加 -vf 的分块 HEIC。
+func runFFmpegImageJPEG(ff, abs, vf, size, quality string) ([]byte, error) {
+	args := []string{"-hide_banner", "-loglevel", "error", "-i", abs, "-frames:v", "1"}
+	if vf != "" {
+		args = append(args, "-vf", vf)
+	}
+	if size != "" {
+		args = append(args, "-s", size)
+	}
+	args = append(args, "-f", "image2pipe", "-c:v", "mjpeg", "-q:v", quality, "-")
+	cmd := exec.Command(ff, args...)
 	hideWindow(cmd)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
@@ -175,6 +208,92 @@ func (a *App) transcodeImageJPEG(abs string) ([]byte, error) {
 		return nil, errors.New("这条照片解码出来是空的（文件可能不完整）")
 	}
 	return out, nil
+}
+
+var (
+	ffmpegStreamResRe = regexp.MustCompile(`\b(\d{2,5})x(\d{2,5})\b`)
+	ffmpegRotateRe    = regexp.MustCompile(`rotation of (-?\d+(?:\.\d+)?) degrees`)
+)
+
+// probeFFmpegDisplaySize 让 ffmpeg 只读文件头，拿到首条视频流转正后的显示宽高。
+func probeFFmpegDisplaySize(ff, abs string) (int, int, bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, ff, "-hide_banner", "-i", abs)
+	hideWindow(cmd)
+	out, _ := cmd.CombinedOutput() // 没有输出文件时 ffmpeg 固定返回非 0，信息都在输出里
+	return parseFFmpegImageDisplaySize(string(out))
+}
+
+// parseFFmpegImageDisplaySize 从 `ffmpeg -i` 的输出里解析首条视频流的拼接尺寸和旋转。
+// 例：Stream group #0:0[0x31]: Tile Grid: hevc ..., 4032x3024 (default)
+// 后面的 Display Matrix 若为 ±90°，ffmpeg 输出时会自动转正，宽高需要交换。
+func parseFFmpegImageDisplaySize(out string) (int, int, bool) {
+	lines := strings.Split(out, "\n")
+	start := -1
+	for i, ln := range lines {
+		t := strings.TrimSpace(ln)
+		if strings.HasPrefix(t, "Stream group #0:") || strings.HasPrefix(t, "Stream #0:0") {
+			start = i
+			break
+		}
+	}
+	if start < 0 {
+		return 0, 0, false
+	}
+	w, h := 0, 0
+	for i := start; i < len(lines); i++ {
+		t := strings.TrimSpace(lines[i])
+		if i > start && strings.HasPrefix(t, "Stream #") {
+			break // 只看首条流的 side data，别被缩略图/封面流的旋转干扰
+		}
+		if w == 0 {
+			if m := ffmpegStreamResRe.FindStringSubmatch(t); m != nil {
+				w, _ = strconv.Atoi(m[1])
+				h, _ = strconv.Atoi(m[2])
+			}
+		}
+		if m := ffmpegRotateRe.FindStringSubmatch(t); m != nil {
+			if rot, err := strconv.ParseFloat(m[1], 64); err == nil {
+				deg := int(math.Round(rot))
+				if ((deg%180)+180)%180 == 90 {
+					w, h = h, w
+				}
+			}
+		}
+	}
+	if w <= 0 || h <= 0 {
+		return 0, 0, false
+	}
+	return w, h, true
+}
+
+// fitFFmpegSize 按长边上限等比例算出输出尺寸；MJPEG 用 yuvj420p，宽高取偶数。
+func fitFFmpegSize(w, h, maxEdge int) (int, int) {
+	if w <= 0 || h <= 0 || maxEdge <= 0 {
+		return 0, 0
+	}
+	if w > maxEdge || h > maxEdge {
+		scale := float64(maxEdge) / float64(w)
+		if h > w {
+			scale = float64(maxEdge) / float64(h)
+		}
+		w = int(math.Round(float64(w) * scale))
+		h = int(math.Round(float64(h) * scale))
+	}
+	if w < 2 {
+		w = 2
+	}
+	if h < 2 {
+		h = 2
+	}
+	if w%2 != 0 {
+		w--
+	}
+	if h%2 != 0 {
+		h--
+	}
+	return w, h
 }
 
 // dropLegacyViewCache 清掉 1.13.0 之前那版写在磁盘上的转码缓存。
