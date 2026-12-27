@@ -24,7 +24,7 @@ import (
 
 // 版本号以仓库根目录的 VERSION 文件为准，构建脚本会通过 -ldflags -X 注入；
 // 这里的默认值仅用于 `go run` / `wails dev` 这类不走脚本的场景。
-var appVersion = "1.9.0"
+var appVersion = "1.9.1"
 
 // 打包时间同样由 build.ps1 通过 -ldflags -X main.buildTime 注入。
 var buildTime = "开发版（未走构建脚本）"
