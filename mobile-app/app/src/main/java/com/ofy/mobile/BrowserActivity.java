@@ -412,12 +412,7 @@ public class BrowserActivity extends AppCompatActivity {
 
     private void openFile(Models.FileItem f) {
         if (Fmt.isImage(f.kind)) {
-            Intent i = new Intent(this, ImageViewerActivity.class);
-            i.putExtra("id", f.id);
-            i.putExtra("name", f.name);
-            i.putExtra("ext", f.ext);
-            i.putExtra("size", f.size);
-            startActivity(i);
+            startImage(f);
             return;
         }
         if (Fmt.isVideo(f.kind)) {
@@ -442,6 +437,53 @@ public class BrowserActivity extends AppCompatActivity {
         i.putExtra("name", f.name);
         i.putExtra("ext", f.ext);
         i.putExtra("size", f.size);
+        startActivity(i);
+    }
+
+    /**
+     * 图片预览：把当前列表里的所有图片按看到的顺序整条传给预览页，
+     * 这样在预览页可以左右滑动切换上一张 / 下一张。
+     */
+    private void startImage(final Models.FileItem f) {
+        List<Models.FileItem> queue = new ArrayList<>();
+        for (Models.FileItem it : items) {
+            if (Fmt.isImage(it.kind)) queue.add(it);
+        }
+        int index = -1;
+        for (int i = 0; i < queue.size(); i++) {
+            if (queue.get(i).id == f.id) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) {
+            // 点开的文件还没在当前页里（比如刚翻页/搜索），至少让它自己能预览
+            queue.add(0, f);
+            index = 0;
+        }
+
+        long[] ids = new long[queue.size()];
+        String[] names = new String[queue.size()];
+        String[] exts = new String[queue.size()];
+        long[] sizes = new long[queue.size()];
+        for (int i = 0; i < queue.size(); i++) {
+            Models.FileItem it = queue.get(i);
+            ids[i] = it.id;
+            names[i] = it.name;
+            exts[i] = it.ext == null ? "" : it.ext;
+            sizes[i] = it.size;
+        }
+
+        Intent i = new Intent(this, ImageViewerActivity.class);
+        i.putExtra("id", f.id);
+        i.putExtra("name", f.name);
+        i.putExtra("ext", f.ext);
+        i.putExtra("size", f.size);
+        i.putExtra("ids", ids);
+        i.putExtra("names", names);
+        i.putExtra("exts", exts);
+        i.putExtra("sizes", sizes);
+        i.putExtra("index", index);
         startActivity(i);
     }
 

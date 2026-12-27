@@ -30,15 +30,15 @@ const thumbMaxEdge = 720
 // 下次翻到这一页再重新生成（图片几十毫秒，视频走 ffmpeg 一般一秒内）。
 // 这样接管几十万个文件也不会把硬盘慢慢堆满，占用稳定停在上限附近。
 const (
-	thumbSweepEvery    = 20               // 每新生成这么多张，检查一次
-	thumbSweepInterval = time.Minute       // 挂着不操作时也每分钟收一次
+	thumbSweepEvery    = 20          // 每新生成这么多张，检查一次
+	thumbSweepInterval = time.Minute // 挂着不操作时也每分钟收一次
 )
 
 // 上限做成变量只是为了让测试能调小、让长期现场可以用环境变量临时收紧；平时不要改。
 var (
-	thumbCacheMaxItems   = 5000          // 最多留 5000 张
-	thumbCacheMaxBytes   int64 = 400 << 20 // 或者总量到 400 MB，先撞哪个按哪个
-	thumbKeepRecentSec = 300             // 最近这么多秒内被看过的，即使超限也不删
+	thumbCacheMaxItems       = 5000      // 最多留 5000 张
+	thumbCacheMaxBytes int64 = 400 << 20 // 或者总量到 400 MB，先撞哪个按哪个
+	thumbKeepRecentSec       = 300       // 最近这么多秒内被看过的，即使超限也不删
 )
 
 func (a *App) startThumbWorkers(n int) {
@@ -155,7 +155,7 @@ func (a *App) processThumb(id int64) {
 		terr = makeImageThumb(abs, out)
 		if terr != nil && a.findFFmpeg() != "" {
 			_ = os.Remove(out)
-			if err2 := a.makeFFmpegThumb(abs, out, ""); err2 == nil {
+			if err2 := a.makeFFmpegImageThumb(abs, out); err2 == nil {
 				terr = nil
 			}
 		}
@@ -468,6 +468,48 @@ func writeJPEG(img image.Image, dstPath string, quality int) error {
 		return err
 	}
 	return os.Rename(tmp, dstPath)
+}
+
+// makeFFmpegImageThumb 用 ffmpeg 给图片生成缩略图（HEIC/TIFF 等 Go 标准库解不了的格式）。
+// 复用图片预览的转码逻辑，HEIC 分块图走 -s 缩放，避免 -vf 与 Tile Grid 冲突。
+func (a *App) makeFFmpegImageThumb(srcPath, dstPath string) error {
+	body, err := a.transcodeImageJPEGAt(srcPath, thumbMaxEdge, "4")
+	if err != nil {
+		return err
+	}
+	tmp := dstPath + ".tmp"
+	if err := os.WriteFile(tmp, body, 0o644); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := os.Rename(tmp, dstPath); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
+}
+
+// retryFailedHeicThumbsOnce 修复 HEIC 分块图缩放后，把之前解不了而记为 failed 的照片重新排队一次。
+// 用 settings 里的标记保证只做一次，避免每次启动都把真正的坏图反复排进队列。
+func (a *App) retryFailedHeicThumbsOnce() {
+	if a.db == nil {
+		return
+	}
+	const key = "heic_thumb_retry_v1"
+	var flag string
+	_ = a.db.QueryRow("SELECT value FROM settings WHERE key = ?", key).Scan(&flag)
+	if flag == "1" {
+		return
+	}
+	res, err := a.db.Exec(`UPDATE files SET thumb_status = 'pending', thumb_bytes = 0, thumb_used = 0
+		WHERE kind = 'image' AND thumb_status IN ('failed', 'needplugin')
+		  AND (lower(name) LIKE '%.heic' OR lower(name) LIKE '%.heif')`)
+	if err == nil {
+		if n, _ := res.RowsAffected(); n > 0 {
+			log.Printf("heic thumbs: 重新排队 %d 张之前失败的 HEIC 缩略图", n)
+		}
+	}
+	_, _ = a.db.Exec("INSERT OR REPLACE INTO settings(key,value) VALUES(?, '1')", key)
 }
 
 func (a *App) makeFFmpegThumb(srcPath, dstPath, seek string) error {

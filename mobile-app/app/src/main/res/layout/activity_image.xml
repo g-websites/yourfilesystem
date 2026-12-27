@@ -16,25 +16,11 @@
         app:subtitleTextColor="#8A90A0"
         app:titleTextColor="#FFFFFF" />
 
-    <FrameLayout
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/pager"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <ImageView
-            android:id="@+id/image"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="预览"
-            android:scaleType="fitCenter" />
-
-        <ProgressBar
-            android:id="@+id/progress"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_gravity="center"
-            android:indeterminateTint="@color/brand" />
-    </FrameLayout>
+        android:layout_weight="1" />
 
     <LinearLayout
         android:layout_width="match_parent"

@@ -209,6 +209,8 @@ func (a *App) startup(ctx context.Context) {
 		return
 	}
 	a.startThumbWorkers(3)
+	// 修复 HEIC 分块图不能缩放后，把旧版本记成 failed 的 HEIC 缩略图重新排队一次
+	a.retryFailedHeicThumbsOnce()
 	// 随包带的 mpv / ffmpeg 搬到数据目录的 plugins 下（只搬缺的，体积大所以放后台）
 	go a.adoptBundledPlugins()
 	// 不再开机全量排队缩略图：改为「列表查到哪些才生成哪些」，见 ListFiles。
